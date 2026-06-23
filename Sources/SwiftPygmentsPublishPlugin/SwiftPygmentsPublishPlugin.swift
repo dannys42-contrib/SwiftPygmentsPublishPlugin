@@ -1,6 +1,9 @@
 import SwiftPygments
 import Publish
 import Ink
+import Foundation
+
+fileprivate let semaphore = DispatchSemaphore(value: 1)
 
 public extension Plugin {
     
@@ -17,6 +20,9 @@ public extension Plugin {
 public extension Modifier {
     static func pygmentsCodeBlocks() -> Self {
         return Modifier(target: .codeBlocks) { html, markdown in
+            semaphore.wait()
+            defer { semaphore.signal() }
+
             // Determine if the codeblock is wrapped by ``` or ````
             var backticks : String
             if markdown.hasPrefix("````") {
